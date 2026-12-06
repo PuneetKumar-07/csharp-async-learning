@@ -6,7 +6,7 @@ A step-by-step way to understand **threads**, **tasks**, **async** and **await**
 
 | # | Lesson | What you will learn | README | Code |
 |---|---|---|---|---|
-| 1 | **Threads** | What a thread is, why threads cause problems, and why we needed something better | [Threads/README.md](Threads/README.md) | [ThreadLearningAdvanced.cs](Threads/ThreadLearningAdvanced.cs) |
+| 1 | **Threads** | What a thread is, why threads cause problems, and why we needed something better | [Threads/README.md](Threads/README.md) | [ThreadLearning.cs](Threads/ThreadLearning.cs) |
 | 2 | **Tasks, async and await** | How `Task`, `async` and `await` fix those problems | [Tasks/README.md](Tasks/README.md) | [TaskLearning.cs](Tasks/TaskLearning.cs) |
 
 Read them **in this order**. Lesson 2 builds on lesson 1.
@@ -38,7 +38,7 @@ AsyncLearningComplete/
 ├── README.md                      <- this index
 ├── Threads/
 │   ├── README.md                  <- thread lesson
-│   └── ThreadLearningAdvanced.cs
+│   └── ThreadLearning.cs
 └── Tasks/
     ├── README.md                  <- task lesson
     └── TaskLearning.cs
@@ -68,7 +68,7 @@ public class CommonCode
 In `Program.cs`, call the lessons one at a time:
 
 ```csharp
-new ThreadLearningAdvanced().CallThreadLearningMethods();
+new ThreadLearning().CallThreadLearningMethods();
 // new TaskLearning().CallTaskLearningMethods();
 ```
 
