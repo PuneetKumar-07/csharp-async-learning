@@ -1,15 +1,16 @@
 ﻿# Async Learning (C#)
 
-A step-by-step way to understand **threads**, **tasks**, **async** and **await** in C#. Each lesson has runnable code and a README that explains it in plain words, with a kitchen analogy and the technical detail.
+A step-by-step way to understand **synchronous code**, **threads**, **tasks**, **async** and **await** in C#. Each lesson has runnable code, and the Thread and Task lessons have a README that explains the code in plain words, with a kitchen analogy and the technical detail.
 
 ## Start here
 
 | # | Lesson | What you will learn | README | Code |
 |---|---|---|---|---|
-| 1 | **Threads** | What a thread is, why threads cause problems, and why we needed something better | [Threads/README.md](Threads/README.md) | [ThreadLearning.cs](Threads/ThreadLearning.cs) |
-| 2 | **Tasks, async and await** | How `Task`, `async` and `await` fix those problems | [Tasks/README.md](Tasks/README.md) | [TaskLearning.cs](Tasks/TaskLearning.cs) |
+| 1 | **Synchronous** | The starting point: code that waits for each step to finish before the next one | - | [Synchronous.cs](AsyncLearningComplete/Synchronous/Synchronous.cs) |
+| 2 | **Thread** | What a thread is, why threads cause problems, and why we needed something better | [Thread/README.md](AsyncLearningComplete/Thread/README.md) | [ThreadLearning.cs](AsyncLearningComplete/Thread/ThreadLearning.cs) |
+| 3 | **Task** | How `Task`, `async` and `await` fix those problems | [Task/README.md](AsyncLearningComplete/Task/README.md) | [TaskLearning.cs](AsyncLearningComplete/Task/TaskLearning.cs) |
 
-Read them **in this order**. Lesson 2 builds on lesson 1.
+Read them **in this order**. Each lesson builds on the one before it.
 
 ## The story in 30 seconds
 
@@ -31,24 +32,32 @@ Read them **in this order**. Lesson 2 builds on lesson 1.
 | `async` | Tells the compiler the method can pause at an `await`. |
 | `await` | "Release this thread and continue on the next line when the work is done." |
 
-## Project layout
+## Solution layout
 
 ```
-AsyncLearningComplete/
-├── README.md                      <- this index
-├── Threads/
-│   ├── README.md                  <- thread lesson
-│   └── ThreadLearning.cs
-└── Tasks/
-    ├── README.md                  <- task lesson
-    └── TaskLearning.cs
+AsyncLearningComplete.sln
+├── README.md                          <- this index (Solution Items)
+└── AsyncLearningComplete/             <- the project
+    ├── Program.cs
+    ├── Shared/
+    │   └── CommonCode.cs              <- Logger and separator helpers used by every lesson
+    ├── Synchronous/
+    │   └── Synchronous.cs
+    ├── Thread/
+    │   ├── README.md
+    │   └── ThreadLearning.cs
+    └── Task/
+        ├── README.md
+        └── TaskLearning.cs
 ```
+
+> The links above assume this README sits next to the `.sln` file and the project is in the `AsyncLearningComplete/` folder. If your `.sln` and project share one folder, remove the `AsyncLearningComplete/` part from each link.
 
 ## How to run
 
-Both lessons print messages with the **thread id** in brackets, for example `Inside First thread [13]`. Watching which lines share a number is how you see which thread ran what.
+Every lesson prints messages with the **thread id** in brackets, for example `Inside First thread [13]`. Watching which lines share a number is how you see which thread ran what.
 
-They use a small helper called `CommonCode` (shared by both lessons):
+They use a small helper in `Shared/CommonCode.cs`:
 
 ```csharp
 public class CommonCode
@@ -73,7 +82,7 @@ new ThreadLearning().CallThreadLearningMethods();
 ```
 
 Notes:
-- The code uses the default `using`s of a .NET 6 or newer project (implicit usings). If a type is not found, add the matching `using`, and add `using AsyncLearningComplete.Shared;` if your `CommonCode` lives in that namespace.
+- The code uses the default `using`s of a .NET 6 or newer project (implicit usings). If a type is not found, add the matching `using`, such as `using AsyncLearningComplete.Shared;` for `CommonCode`.
 - The **last example** of the Task lesson (`ExceptionInAsyncVoid`) is **expected to crash** the app. That is the lesson. Run the Task lesson on its own, or comment that call out if you want to run anything after it.
 - Some Task examples download a web page, so they need internet access.
 
@@ -81,4 +90,4 @@ Notes:
 
 - `Ctrl+M, Ctrl+O` collapses every `#region`, so you see only the example titles. `Ctrl+M, Ctrl+L` expands them again.
 - Hover over a method name to read its short summary.
-- To see the markdown files in Solution Explorer, use **Add → Existing Item** on the project, or turn on **Show All Files**.
+- To see the lesson READMEs in Solution Explorer, right-click the folder and choose **Add → Existing Item**, or turn on **Show All Files**.

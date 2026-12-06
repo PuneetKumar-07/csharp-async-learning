@@ -1,6 +1,8 @@
 ﻿# Thread Learning: what is a thread, and what are the issues with threads?
 
-Code: `ThreadLearningAdvanced.cs`. In every console line, the number in `[ ]` is the thread id (`Thread.CurrentThread.ManagedThreadId`). `[1]` is the main thread. The same number means the same thread.
+[← Back to the index](../../README.md) · Next lesson: [Tasks, async and await](../Task/README.md)
+
+Code: `ThreadLearning.cs`. In every console line, the number in `[ ]` is the thread id (`Thread.CurrentThread.ManagedThreadId`). `[1]` is the main thread. The same number means the same thread.
 
 ---
 
@@ -64,9 +66,9 @@ Code: `ThreadLearningAdvanced.cs`. In every console line, the number in `[ ]` is
 
 ## Examples
 
-> The thread ids below come from an earlier run, before `ThreadPoolLearning` was moved to the start. Your ids will be different now. What matters is *which lines share a number*.
+> The thread ids below come from an earlier run, before `ThreadPoolReusesThreads` was moved to the start. Your ids will be different now. What matters is *which lines share a number*.
 
-### Example 1: `ThreadPoolLearning` (solves Issue 1)
+### Example 1: `ThreadPoolReusesThreads` (solves Issue 1)
 
 Runs 5 small jobs two ways. Part A uses a brand new `Thread` per job. Part B uses `ThreadPool.QueueUserWorkItem`. It prints how many different threads were used and the time taken.
 
@@ -105,7 +107,7 @@ Key line: 5 jobs = 5 threads with `new Thread`, versus about 1 thread with the p
 
 ---
 
-### Example 2: `SimpleThread` (exposes Issue 2)
+### Example 2: `StartThreadAndDontWait` (exposes Issue 2)
 
 Start a thread and let it run in parallel with the caller.
 
@@ -131,7 +133,7 @@ Inside First thread [13]     ~500ms later, a DIFFERENT thread ran this
 
 ---
 
-### Example 3: `BlockingThread` (Issue 2, way a: block with `Join`)
+### Example 3: `WaitForThreadWithJoin` (Issue 2, way a: block with `Join`)
 
 Output:
 
@@ -152,7 +154,7 @@ After Blocking Thread [1]      main resumes ONLY after the worker is done
 
 ---
 
-### Example 4: `PollingThread` (Issue 2, way b: keep checking a flag)
+### Example 4: `KeepCheckingUntilThreadFinishes` (Issue 2, way b: keep checking a flag)
 
 Output:
 
@@ -167,7 +169,7 @@ After Polling Thread [1]       the worker set the flag, main exits the loop
 The first "Polling..." appears *before* "Inside Polling thread": starting a thread takes a moment, which is another sign that threads are not free.
 
 **Technical**
-- `pollComplete` looks like a local variable, but the lambda uses it, so the compiler creates a **closure**: the variable moves into a hidden class on the heap, and both threads access the same variable.
+- `isWorkDone` looks like a local variable, but the lambda uses it, so the compiler creates a **closure**: the variable moves into a hidden class on the heap, and both threads access the same variable.
 - The main thread is still stuck, can do no other work, and wakes every ~50 ms for nothing. That wastes CPU and causes extra context switches.
 - Trade-off: poll every 1 ms burns CPU; poll every 1 s notices completion up to 1 s late. There is no "right" interval.
 - **Race / memory visibility:** two threads share a plain `bool` with no synchronisation. The JIT or CPU may cache the value, so the loop might never see the change. A correct version needs `volatile`, `Volatile.Read/Write` or a lock.
@@ -178,7 +180,7 @@ The first "Polling..." appears *before* "Inside Polling thread": starting a thre
 
 ---
 
-### Example 5: `EventBasedWaitCallBack` (Issue 2, way c: callback via event)
+### Example 5: `NotifyWhenDoneUsingEvent` (Issue 2, way c: callback via event)
 
 **The idea:** do not wait. Tell the worker "when you finish, run this code".
 
@@ -221,7 +223,7 @@ With raw threads you can have one or the other, never both: either you block the
 
 ---
 
-### Example 6: `EventBasedWaitCallBackByMethod` (Issue 2, callback as a parameter)
+### Example 6: `NotifyWhenDoneUsingCallbackParameter` (Issue 2, callback as a parameter)
 
 Output:
 
@@ -234,7 +236,7 @@ Eventbased by method Thread callback on complete [17]  again on the worker
 
 **Technical**
 - The lambda passed in becomes an `Action` delegate (a reference to a piece of code). It is **not** run now, only handed over.
-- `EventThreadCallbackMethod` starts a thread and returns immediately. When the work is done, the worker calls `completed()`.
+- `RunWorkThenCallBack` starts a thread and returns immediately. When the work is done, the worker calls `completed()`.
 - Improvement over Example 5: no global state, each call has its own callback, nothing accumulates.
 - Same remaining issues: the continuation is a lambda and not the next line; it runs on the worker, not on main; exceptions cannot be caught by the caller; no return value; no cancellation; chaining steps means nesting callbacks.
 
@@ -249,7 +251,7 @@ Eventbased by method Thread callback on complete [17]  again on the worker
 | # | Example | Sync or async? | Issue | Caller blocked? | Resumes on main? | Result |
 |---|---|---|---|---|---|---|
 | 1 | ThreadPool | n/a (demo waits) | Issue 1 (**solves it**) | Demo waits | n/a | Threads reused. Issue 2 remains. |
-| 2 | SimpleThread | Async | Exposes Issue 2 (and 1) | No | No "after" step | Can't know when it finished |
+| 2 | StartThreadAndDontWait | Async | Exposes Issue 2 (and 1) | No | No "after" step | Can't know when it finished |
 | 3 | Blocking (`Join`) | **Sync** | Issue 2 | **Yes** | Yes | Works, wastes a thread |
 | 4 | Polling | Sync-like (main stays busy asking) | Issue 2 | **Yes** (loop) | Yes | CPU waste, unsafe flag |
 | 5 | Event callback | Async | Issue 2 | No | **No** (worker) | Code split up, thread lost |
